@@ -1,0 +1,5 @@
+{{define "runactions"}}{{end}}
+{{define "place"}}{{if eq . "cloud"}}<span class="tag t-pending">Cloud</span>{{else if eq . "local"}}<span class="tag t-active">Your hardware</span>{{else}}<span class="tag">This server</span>{{end}}{{end}}
+{{define "extradocs"}}<h2>Ask a question</h2><pre>curl -X POST {{.Base}}/api/v1/runs \
+  -H "Authorization: Bearer $API_KEY" \
+  -d '{"goal": "What is the hotel limit per night?", "ref_id": 1}'</pre><p><code>ref_id</code> is the assistant id. The request is queued. Read <code>GET /api/v1/runs/{id}</code> for the answer and steps.</p><h2>Ledger</h2><p><code>GET /api/v1/ledger</code> returns requests, tokens, energy estimate and cost per node for the last 30 days.</p>{{end}}

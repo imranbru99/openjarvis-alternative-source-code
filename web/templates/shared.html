@@ -1,0 +1,1 @@
+{{define "page"}}{{template "pubtop" .}}<div class="wrap page"><p class="note">Shared run, {{date .Run.created_at}}</p><h1>{{.Title}}</h1><p class="lead pre">{{.Run.goal}}</p>{{range .Files}}<p><a class="btn ghost" href="/s/{{$.Run.share}}/files/{{.id}}">Download {{.name}}</a></p>{{end}}<h2>How it was done</h2>{{template "steps" .}}</div>{{template "pubend" .}}{{end}}
