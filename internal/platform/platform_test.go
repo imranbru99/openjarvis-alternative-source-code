@@ -61,3 +61,11 @@ func TestMarkdown(t *testing.T) {
 		}
 	}
 }
+
+func TestHostChanged(t *testing.T) {
+	rs := &Resource{Fields: []Field{{Name: "name", Type: "text"}, {Name: "base", Type: "url"}}}
+	old := Row{"name": "a", "base": "https://one.test"}
+	if rs.hostChanged(nil, Row{"base": "https://two.test"}) || rs.hostChanged(old, Row{"name": "b", "base": "https://one.test"}) || !rs.hostChanged(old, Row{"name": "a", "base": "https://two.test"}) {
+		t.Error("address changes are not detected")
+	}
+}

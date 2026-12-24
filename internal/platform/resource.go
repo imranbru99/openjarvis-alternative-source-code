@@ -57,6 +57,11 @@ func (rs *Resource) Mask(rows ...Row) {
 	}
 }
 
+// hostChanged reports whether an existing record now points to another address.
+func (rs *Resource) hostChanged(old, rec Row) bool {
+	return old != nil && slices.ContainsFunc(rs.Fields, func(f Field) bool { return f.Type == "url" && !f.Internal && old.S(f.Name) != rec.S(f.Name) })
+}
+
 // Listed returns the fields shown in tables.
 func (rs *Resource) Listed() []Field {
 	out := []Field{}
@@ -376,8 +381,10 @@ func (a *App) resolveRefs(rs *Resource, ws int64, rows []Row) {
 
 func (a *App) saveResource(c *Ctx, rs *Resource, id int64, get func(string) string) (int64, error) {
 	ws, rec := c.WSID(), Row{}
+	var old Row
 	if id > 0 {
-		if _, err := a.Record(rs.Key, ws, id); err != nil {
+		var err error
+		if old, err = a.Record(rs.Key, ws, id); err != nil {
 			return 0, err
 		}
 	} else if lim, ok := a.PlanOf(c.WS).Limits[rs.Limit]; ok && rs.Limit != "" && lim >= 0 && a.DB.Int("SELECT COUNT(*) FROM "+rs.Key+" WHERE workspace_id=?", ws) >= lim {
@@ -448,6 +455,13 @@ func (a *App) saveResource(c *Ctx, rs *Resource, id int64, get func(string) stri
 			}
 		default:
 			rec[f.Name] = v
+		}
+	}
+	if rs.hostChanged(old, rec) {
+		for _, f := range rs.Fields {
+			if f.Type == "secret" && rec[f.Name] == nil {
+				rec[f.Name] = "" // never send a stored secret to a different address
+			}
 		}
 	}
 	if rs.Check != nil {
