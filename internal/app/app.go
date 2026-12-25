@@ -506,7 +506,7 @@ func plan(goal string, as Row) []agent.Move {
 					break
 				}
 			}
-			if i := strings.LastIndex(strings.ToLower(title), " by "); i > 0 {
+			if i := foldLast(title, " by "); i > 0 {
 				if _, err := time.Parse("2006-01-02", title[i+4:]); err == nil {
 					title, due = title[:i], title[i+4:]
 				}
@@ -680,4 +680,15 @@ func Seed(a *platform.App, ws, owner int64) error {
 		a.Meter(ws, "runs", 1)
 	}
 	return nil
+}
+
+// foldLast finds the last sub in s without regard to case and returns a position in s itself.
+// Lower-casing s first would move positions, because some letters change their length.
+func foldLast(s, sub string) int {
+	for i := len(s) - len(sub); i >= 0; i-- {
+		if strings.EqualFold(s[i:i+len(sub)], sub) {
+			return i
+		}
+	}
+	return -1
 }
