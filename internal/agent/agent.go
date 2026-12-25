@@ -91,7 +91,7 @@ func Client(allowPrivate bool, timeout time.Duration) *http.Client {
 				return err
 			}
 			if !publicIP(net.ParseIP(host)) {
-				return errors.New("private and local addresses are blocked")
+				return errPrivate
 			}
 			return nil
 		}
@@ -138,7 +138,7 @@ func (m Model) Chat(ctx context.Context, msgs []Message, tools []Tool) (Message,
 	}
 	rs, err := Client(m.AllowPrivate, 3*time.Minute).Do(rq)
 	if err != nil {
-		return Message{}, 0, fmt.Errorf("model request failed: %w", err)
+		return Message{}, 0, unreachable(err)
 	}
 	defer rs.Body.Close()
 	raw, err := io.ReadAll(io.LimitReader(rs.Body, 8<<20))
@@ -146,7 +146,7 @@ func (m Model) Chat(ctx context.Context, msgs []Message, tools []Tool) (Message,
 		return Message{}, 0, err
 	}
 	if rs.StatusCode != 200 {
-		return Message{}, 0, fmt.Errorf("model returned %d: %s", rs.StatusCode, cut(string(raw), 300))
+		return Message{}, 0, refused(rs.StatusCode, raw)
 	}
 	var out struct {
 		Choices []struct{ Message Message }
