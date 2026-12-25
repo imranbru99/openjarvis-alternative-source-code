@@ -33,7 +33,9 @@ var Brand = platform.Brand{
 		{Href: "/app/tasks", Label: "Tasks", Icon: "check", Min: "viewer"}, {Href: "/app/documents", Label: "Library", Icon: "book", Min: "viewer"}, {Href: "/app/briefings", Label: "Briefings", Icon: "clock", Min: "viewer"},
 		{Href: "/app/feeds", Label: "Feeds", Icon: "globe", Min: "viewer"}, {Href: "/app/assistants", Label: "Assistants", Icon: "bolt", Min: "viewer"}, {Href: "/app/nodes", Label: "Model nodes", Icon: "cpu", Min: "manager"},
 	},
-	Metrics:   map[string]string{"runs": "requests"},
+	Metrics: map[string]string{"runs": "requests"},
+	Post: platform.Post{Title: "Small models for small questions", Summary: "Most daily questions do not need the largest machine.",
+		Body: "Turning a note into a list, finding a date in a letter or shortening a paragraph are modest jobs. A small model on a computer you own often does them well enough.\n\nFind out for yourself. Take twenty questions from your last week, ask the small model first and mark the answers you would have used. Send only the kinds that failed to a larger one.\n\nMajordomo keeps a record of what each answer took. After a month you no longer have to argue about it, because you can read it."},
 	About:     []string{"Many everyday questions do not need a large remote model. Majordomo sends them to the computer you already own and keeps a record of what each answer took.", "Your documents, tasks and conversations stay in one database file on your server."},
 	DocsIntro: "Use the REST API to ask questions, manage tasks and documents, and read the ledger.",
 }
