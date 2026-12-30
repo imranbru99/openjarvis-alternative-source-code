@@ -174,7 +174,7 @@ func (s *service) check(parent context.Context, n Row) {
 			rq.Header.Set("Authorization", "Bearer "+m.Key)
 		}
 		var rs *http.Response
-		if rs, err = agent.Client(m.AllowPrivate, 8*time.Second).Do(rq); err == nil {
+		if rs, err = agent.ModelClient(m.AllowPrivate, 8*time.Second).Do(rq); err == nil {
 			defer rs.Body.Close()
 			var list struct{ Data []struct{ ID string } }
 			_ = json.NewDecoder(io.LimitReader(rs.Body, 2<<20)).Decode(&list)
