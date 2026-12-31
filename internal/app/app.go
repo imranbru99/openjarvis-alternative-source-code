@@ -471,7 +471,7 @@ func (s *service) prepare(run Row) (runner.Job, error) {
 	}
 	if len(models) == 0 && as.S("routing") != "local_only" {
 		w, _ := s.a.DB.One("SELECT * FROM workspaces WHERE id=?", ws)
-		models = append(models, runner.ModelFor(s.a, w))
+		models = append(models, s.modelOfRun(run, w))
 	}
 	if len(models) > 0 {
 		job.Model, job.Fallback = models[0], models[1:]
@@ -492,6 +492,14 @@ func (s *service) prepare(run Row) (runner.Job, error) {
 	}
 	job.Task.Plan = plan(run.S("goal"), as)
 	return job, nil
+}
+
+// modelOfRun returns the model for a run. The tasks of the demo are answered by the built-in rules: sample data costs nobody anything.
+func (s *service) modelOfRun(run, ws Row) agent.Model {
+	if run.I("id") <= (Row{"n": s.a.Setting("sample_runs", "0")}).I("n") {
+		return agent.Model{}
+	}
+	return runner.ModelFor(s.a, ws)
 }
 
 // plan maps a plain request to tools for the built-in planner.
@@ -642,6 +650,10 @@ func (s *service) dashboard(c *ctx) (string, Row, error) {
 
 // Seed adds sample records for the demo.
 func Seed(a *platform.App, ws, owner int64) error {
+	if err := a.SetSetting("sample_runs", "999999999"); err != nil {
+		return err
+	}
+	defer func() { _ = a.SetSetting("sample_runs", fmt.Sprint(a.DB.Int("SELECT COALESCE(MAX(id),0) FROM runs"))) }()
 	now, day := platform.Now(), func(n int) string { return time.Now().UTC().AddDate(0, 0, n).Format("2006-01-02") }
 	add := func(t string, r Row) int64 {
 		r["workspace_id"], r["created_by"], r["created_at"] = ws, owner, now
